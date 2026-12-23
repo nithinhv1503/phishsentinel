@@ -139,7 +139,7 @@ async function performScan(url) {
     steps[0].status.textContent = "Verified";
 
     // Stage 2 (850ms - 1750ms): Feature Extraction
-    loaderStageTitle.textContent = "Extracting 25-D lexical, entropy & DOM feature vectors...";
+    loaderStageTitle.textContent = "Extracting 29-D lexical and entropy feature vectors...";
     steps[1].el.classList.add("active");
     steps[1].status.textContent = "Extracting...";
     loaderProgressBar.style.width = "55%";
