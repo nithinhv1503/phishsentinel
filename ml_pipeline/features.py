@@ -10,6 +10,9 @@ from urllib.parse import urlparse
 from collections import Counter
 import tldextract
 
+# Use the domain list bundled with tldextract, so scoring needs no download
+extract_domain = tldextract.TLDExtract(suffix_list_urls=())
+
 
 # Common URL shortening services
 SHORTENERS = {
@@ -90,7 +93,7 @@ def extract_url_features(url: str) -> dict:
         parsed_scheme = "http"
 
     try:
-        ext = tldextract.extract(normalized_url)
+        ext = extract_domain(normalized_url)
     except Exception:
         # Fallback dummy object
         class DummyExt:
