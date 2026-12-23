@@ -10,6 +10,9 @@ from urllib.parse import urlparse
 import requests
 import tldextract
 
+# Use the domain list bundled with tldextract, so scoring needs no download
+extract_domain = tldextract.TLDExtract(suffix_list_urls=())
+
 # Hardcoded high-reputation whitelist to prevent false positives on critical services
 VERIFIED_WHITELIST = {
     "google.com", "accounts.google.com", "youtube.com", "facebook.com", "instagram.com",
@@ -55,7 +58,7 @@ class ThreatIntelEngine:
             - reason: Explanation
         """
         hostname = self.normalize_domain(url)
-        ext = tldextract.extract(url)
+        ext = extract_domain(url)
         root_domain = f"{ext.domain}.{ext.suffix}".lower()
 
         # Check Whitelist (exact hostname or registered domain)
