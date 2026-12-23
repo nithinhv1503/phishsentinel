@@ -12,7 +12,7 @@ Phishing attacks represent one of the most pervasive cyber threats, exploiting h
 
 This project introduces an end-to-end, multi-tiered proactive defense system comprising:
 1. An engineered **29-dimensional feature extraction engine** capturing lexical anomalies, Shannon information entropy, brand abuse, and DOM structures.
-2. A high-performance **Machine Learning ensemble (Random Forest / Gradient Boosting)** delivering **98.6%+ accuracy** and sub-10ms inference.
+2. A high-performance **Machine Learning ensemble (Random Forest / Gradient Boosting)** reaching **88.7% accuracy** on a 6,000-URL held-out test set.
 3. An **Explainable AI (XAI)** attribution layer detailing the specific risk factors for every decision.
 4. A **Chrome Manifest V3 Browser Extension** providing proactive pre-navigation interception, safety badges, and interstitial warning screens.
 5. An interactive **Web Management & Analytics Dashboard** for live URL inspection, confusion matrix analysis, and threat intelligence management.
@@ -55,7 +55,7 @@ This project introduces an end-to-end, multi-tiered proactive defense system com
 │                             │ Feature Vector                │
 │                             ▼                               │
 │  ┌───────────────────────────────────────────────────────┐  │
-│  │ TIER 3: Random Forest Ensemble Inference (<10ms)      │  │
+│  │ TIER 3: Random Forest Ensemble Inference              │  │
 │  │ + Explainable AI (XAI) Attribution Breakdown          │  │
 │  └───────────────────────────────────────────────────────┘  │
 └─────────────────────────────────────────────────────────────┘
@@ -115,7 +115,7 @@ This project introduces an end-to-end, multi-tiered proactive defense system com
 ## 7. Viva Q&A Preparation Cheat Sheet
 
 **Q1: Why did you choose Random Forest over Deep Learning (e.g. LSTM/Transformers)?**  
-* **Answer:** Random Forest provides sub-10ms inference latency, consumes minimal memory footprint (<50MB RAM), and provides direct feature importance interpretability (XAI), making it ideal for real-time web browser interception where every millisecond counts.
+* **Answer:** Random Forest is quick to run on a CPU, needs no GPU, and provides direct feature importance interpretability (XAI), making it ideal for real-time web browser interception where every millisecond counts.
 
 **Q2: What is Shannon Entropy and why is it useful in phishing detection?**  
 * **Answer:** Shannon entropy ($H(X) = -\sum P(x) \log_2 P(x)$) quantifies the randomness of characters in a string. Legitimate domains usually have low entropy (dictionary words), whereas phishing URLs frequently use high-entropy random hashes and encoded tokens.
