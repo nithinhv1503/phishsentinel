@@ -1,145 +1,101 @@
-# AI-Powered Intelligent Phishing Website Detection and Browser Protection System
+# PhishSentinel: AI-Powered Phishing Detection Platform
 
-An end-to-end cybersecurity solution developed for MCA project viva, research, and production demonstration. The system combines Machine Learning ensemble classifiers, multi-dimensional feature extraction, high-speed Threat Intelligence feeds, and a Chrome Manifest V3 extension for real-time proactive web protection.
+PhishSentinel scores a URL from 0 to 100 for phishing risk, lists the risk factors behind the score, and can block high-risk pages through a Chrome or Edge extension. It was built as an MCA project.
 
----
+## Results
 
-## 🌟 Key Highlights & Performance
+Measured on a held-out test set of 6,000 URLs. The model was trained on 28,000 URLs from a balanced sample of 40,000, drawn from a dataset of 507,195 records.
 
-* **Detection Accuracy:** **98.64%** on held-out multi-source test datasets.
-* **Precision / Recall:** **99.51% Precision** / **98.31% Recall** (0.9891 F1-Score, 0.9991 ROC-AUC).
-* **Ultra-Low Latency:** Sub-**10ms** real-time scoring to ensure zero browsing lag.
-* **Explainable AI (XAI):** Automatically highlights exact risk factors (brand spoofing, raw IP hosts, deceptive TLDs, credential harvesting forms).
-* **100% Free & Open-Source:** Zero paid API dependencies required; fully operable offline/locally.
+| Model | Accuracy | Precision | Recall | F1 | ROC-AUC |
+|---|---|---|---|---|---|
+| **Random Forest (used by the app)** | **88.72%** | **90.46%** | **86.57%** | **0.8847** | **0.9519** |
+| Gradient Boosting | 88.22% | 88.93% | 87.30% | 0.8811 | 0.9502 |
+| Decision Tree | 84.70% | 85.87% | 83.07% | 0.8445 | 0.9082 |
+| Extra Trees | 79.65% | 93.03% | 64.10% | 0.7590 | 0.9313 |
+| Logistic Regression | 77.10% | 83.00% | 68.17% | 0.7485 | 0.8551 |
 
----
+The full metrics are in `backend/models/model_metrics.json`.
 
-## 🏛️ System Architecture
+An earlier version of this README reported 98.64%. That figure came from a smaller dataset made mostly of generated URLs, so it has been replaced with the results above.
 
-```
-┌────────────────────────────────────────────────────────┐
-│             User Browser (Chrome / Edge)               │
-│                                                        │
-│  ┌──────────────────────┐    ┌──────────────────────┐  │
-│  │   Navigation Event   │    │ Extension Popup &    │  │
-│  │ (webNavigation API)  │    │ Interstitial Shield  │  │
-│  └──────────┬───────────┘    └──────────▲───────────┘  │
-└─────────────┼───────────────────────────┼──────────────┘
-              │                           │
-              │ JSON Request (URL / DOM)  │ Score & Verdict
-              ▼                           │
-┌────────────────────────────────────────────────────────┐
-│            FastAPI Backend Service (Port 8000)         │
-│                                                        │
-│  ┌──────────────────────────────────────────────────┐  │
-│  │ Tier 1: Threat Intelligence & Reputation Cache   │  │
-│  │ (Verified Whitelist + Known Blocklist)           │  │
-│  └──────────────────────────┬───────────────────────┘  │
-│                             │ (If unlisted)            │
-│                             ▼                          │
-│  ┌──────────────────────────────────────────────────┐  │
-│  │ Tier 2: 25-D Feature Extraction Engine           │  │
-│  │ (Lexical, Shannon Entropy, Structural, Content)  │  │
-│  └──────────────────────────┬───────────────────────┘  │
-│                             │                          │
-│                             ▼                          │
-│  ┌──────────────────────────────────────────────────┐  │
-│  │ Tier 3: ML Inference (Random Forest Ensemble)    │  │
-│  │ Output: Risk Score (0-100%) + XAI Factors        │  │
-│  └──────────────────────────────────────────────────┘  │
-└────────────────────────────────────────────────────────┘
-```
-
----
-
-## 📂 Project Structure
+## How it works
 
 ```
-MCA Project/
-├── backend/                  # FastAPI Backend API & Services
-│   ├── main.py               # REST API endpoints & static dashboard routing
-│   ├── predictor.py          # Real-time scoring & XAI explainability engine
-│   ├── threat_intel.py       # Whitelist/Blocklist manager & community feeds
-│   └── models/               # Serialized ML models (.joblib) & metrics (.json)
-├── ml_pipeline/              # Machine Learning Training & Data Suite
-│   ├── features.py           # 25+ Lexical, structural, and DOM feature extractors
-│   ├── dataset_builder.py    # Benchmark dataset generator & OpenPhish feeder
-│   └── train.py              # Multi-model cross-validation, comparison & export
-├── extension/                # Chrome / Edge Browser Extension (Manifest V3)
-│   ├── manifest.json         # Extension configuration & permissions
-│   ├── background.js         # Service worker intercepting navigation
-│   ├── content.js            # In-page DOM inspector
-│   ├── popup/                # Extension toolbar popup (UI & controls)
-│   ├── blocked/              # Interstitial red warning screen
-│   └── icons/                # Extension icon assets
-├── dashboard/                # Modern Web Management Dashboard
-│   ├── index.html            # Real-time URL Scanner & Model Analytics portal
-│   ├── app.js                # Interactive logic & dynamic visual charts
-│   └── style.css             # Glassmorphism dark cybersecurity theme
-├── tests/                    # Automated Unit Tests
-│   ├── test_features.py      # Feature extraction validation
-│   └── test_api.py           # API endpoint integration tests
-├── requirements.txt          # Python dependencies
-└── README.md                 # Project documentation
+Browser extension or web dashboard
+        |  URL
+        v
+FastAPI backend (port 8000)
+        |
+        |-- 1. Reputation check: allow list and block list
+        |-- 2. Feature extraction: 29 features from the URL
+        |-- 3. Random Forest model: phishing probability
+        v
+Risk score, verdict and risk factors
 ```
 
----
+- **Verdicts:** 70 and above is `PHISHING`, 40 to 69 is `SUSPICIOUS`, below 40 is `LEGITIMATE`.
+- **Risk factors:** rule-based explanations, such as a raw IP host, a brand name on an unrelated domain, or a high-abuse domain ending.
+- **Page checks:** if the page HTML is sent too, insecure password forms raise the score.
 
-## 🚀 Quick Start Guide
+## Technologies
 
-### 1. Install Dependencies
-Ensure you are in the project folder and run:
+Python, FastAPI, scikit-learn, Pandas, JavaScript (Manifest V3), PyTest, Docker
+
+## Run it
+
+Python 3.11 or later is needed.
+
 ```bash
 pip install -r requirements.txt
+python -m uvicorn backend.main:app --port 8000
 ```
 
-### 2. (Optional) Retrain or Benchmark ML Models
-To train the models from scratch and regenerate benchmark reports:
+Open http://localhost:8000 for the dashboard, or http://localhost:8000/docs for the API documentation.
+
+With Docker:
+
 ```bash
-python -m ml_pipeline.train
+docker compose up --build
 ```
 
-### 3. Run the FastAPI Backend Server & Web Dashboard
-Start the backend server:
-```bash
-python -m uvicorn backend.main:app --reload --port 8000
-```
-Open your browser and navigate to:
-👉 **[http://localhost:8000](http://localhost:8000)**
+`scikit-learn` is pinned to 1.8.0, the version the model was saved with. The saved model did not load on 1.10.0.
 
----
+## Browser extension
 
-## 🧩 Loading the Browser Extension in Chrome / Edge
+1. Start the backend.
+2. Open `chrome://extensions` or `edge://extensions` and turn on Developer mode.
+3. Select **Load unpacked** and choose the `extension/` folder.
 
-1. Open **Google Chrome** or **Microsoft Edge**.
-2. In the address bar, go to `chrome://extensions` (or `edge://extensions`).
-3. Toggle on **Developer mode** in the top-right corner.
-4. Click **"Load unpacked"** in the top-left.
-5. Select the **`extension/`** folder inside this project directory (`MCA Project/extension`).
-6. The **AI Phishing Sentinel** icon will appear in your browser extensions bar!
+## API
 
----
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/v1/health` | Service and model status |
+| POST | `/api/v1/predict` | Score a URL |
+| POST | `/api/v1/analyze-dom` | Score a URL with its page HTML |
+| POST | `/api/v1/report` | Report a phishing page or a false positive |
+| GET | `/api/v1/metrics` | Model evaluation results |
+| GET | `/api/v1/threat-intel` | Allow list and block list summary |
 
-## 📊 Model Evaluation Summary
+## Tests
 
-| Model Architecture | Accuracy | Precision | Recall | F1-Score | ROC-AUC |
-|---|---|---|---|---|---|
-| **Random Forest (Champion 🏆)** | **98.64%** | **99.51%** | **98.31%** | **0.9891** | **0.9991** |
-| Extra Trees Classifier | 98.48% | 99.75% | 97.83% | 0.9878 | 0.9992 |
-| Decision Tree | 98.18% | 99.27% | 97.83% | 0.9854 | 0.9840 |
-| Gradient Boosting | 97.73% | 98.54% | 97.83% | 0.9819 | 0.9982 |
-| Logistic Regression | 97.27% | 100.00% | 95.66% | 0.9778 | 0.9909 |
-
----
-
-## 🧪 Running Automated Tests
-Execute the unit and integration test suite:
 ```bash
 python -m pytest tests/ -v
 ```
-All 10 tests test lexical extraction, DOM parsing, API responses, and risk classification.
-## To Run
-python -m uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000
 
+10 tests cover feature extraction, page parsing and the API.
 
-http://localhost:8000/
+## Retrain the model
+
+```bash
+python -m ml_pipeline.train_custom_dataset
+```
+
+`ml_pipeline.train` is the earlier script. It trains on the small generated dataset and overwrites the model used by the app, so do not use it to reproduce the results above.
+
+## Known limitations
+
+- It misses about 13% of phishing URLs and wrongly flags about 9% of legitimate ones on the test set.
+- Allow list, block list and user reports are kept in memory and are lost on restart.
+- The extension needs the backend running on the same computer. If the backend is not reachable, pages are not blocked.
+- The API has no authentication, so it should not be exposed to the internet as it is.
