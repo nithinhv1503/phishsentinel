@@ -1,7 +1,7 @@
 """
 Real-time Phishing Detection & Explainability Inference Engine.
 Combines Machine Learning prediction with Threat Intelligence overrides,
-extracts feature explanations, and computes risk confidence scores in <10ms.
+extracts feature explanations, and computes risk confidence scores.
 """
 
 import os
